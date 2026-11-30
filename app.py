@@ -14,7 +14,7 @@ from src.gradcam import generate_gradcam
 # =========================================================
 
 st.set_page_config(
-    page_title="Mango Leaf Classifier",
+    page_title="Mango Leaf Guard",
     page_icon="🥭",
     layout="wide",
     initial_sidebar_state="expanded"

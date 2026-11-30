@@ -1,3 +1,4 @@
+
 import streamlit as st
 from pathlib import Path
 import numpy as np
@@ -12,38 +13,15 @@ from src.gradcam import generate_gradcam
 # 1. PAGE CONFIGURATION
 # =========================================================
 
-APP_NAME = "Mango Leaf Guard"
-MODEL_NAME = "Xception"
-IMG_SIZE = 256  # thesis input shape: 256 x 256 x 3
-
 st.set_page_config(
-    page_title=APP_NAME,
+    page_title="Mango Leaf Guard",
     page_icon="🥭",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
 BASE_DIR = Path(__file__).resolve().parent
-
-# NOTE: change this to the real file name of your trained Xception model
-MODEL_PATH = BASE_DIR / "models" / "Xception_Best.keras"
-
-# Class lists (alphabetical order, as produced by Keras directory loaders).
-# The app picks the list that matches the number of outputs of the loaded model.
-# Make sure the label order in src/prediction.py is the same as the training order.
-CLASS_SETS = {
-    5: {
-        "dataset": "Primary dataset",
-        "classes": ["Anthracnose", "Dag Disease", "Galls", "Healthy", "Red Rust"],
-    },
-    8: {
-        "dataset": "Secondary dataset",
-        "classes": [
-            "Anthracnose", "Bacterial Canker", "Cutting Weevil", "Die Back",
-            "Gall Midge", "Healthy", "Powdery Mildew", "Sooty Mould",
-        ],
-    },
-}
+MODEL_PATH = BASE_DIR / "models" / "MangoLite_CNN_v2_100K_Best.keras"
 
 
 # =========================================================
@@ -209,24 +187,13 @@ def get_model():
     return load_model(str(MODEL_PATH))
 
 
-def get_class_info():
-    """Return (number of classes, class set) based on the loaded model."""
-    try:
-        n_classes = int(get_model().output_shape[-1])
-    except Exception:
-        return None, None
-    return n_classes, CLASS_SETS.get(n_classes)
-
-
 # =========================================================
 # 4. SIDEBAR
 # =========================================================
 
-n_classes, class_info = get_class_info()
-
 with st.sidebar:
 
-    st.markdown(f"# 🥭 {APP_NAME}")
+    st.markdown("# 🥭 MangoVision AI")
 
     st.markdown("---")
 
@@ -241,24 +208,19 @@ with st.sidebar:
 
     st.markdown("### 🧠 Deep Learning Model")
 
-    st.success(f"{MODEL_NAME} (Transfer Learning)")
+    st.success("MangoLite-CNN v2")
 
-    st.write(f"Input Size: {IMG_SIZE} × {IMG_SIZE} × 3")
+    st.write("Input Size: 224 × 224")
 
-    st.write(f"Number of Classes: {n_classes if n_classes else 'N/A'}")
+    st.write("Number of Classes: 8")
 
     st.write("Explainability: Grad-CAM")
-
-    if class_info:
-        st.markdown(f"**Classes ({class_info['dataset']}):**")
-        for name in class_info["classes"]:
-            st.write(f"• {name}")
 
     st.markdown("---")
 
     st.markdown("### 🔬 Research Focus")
 
-    st.write("• Transfer learning with Xception")
+    st.write("• Lightweight deep learning")
 
     st.write("• Disease classification")
 
@@ -275,16 +237,16 @@ with st.sidebar:
 # 5. HERO HEADER
 # =========================================================
 
-st.markdown(f"""
+st.markdown("""
 <div class="hero">
-    <h1>🥭 {APP_NAME}</h1>
+    <h1>🥭 MangoVision AI</h1>
     <p style="font-size:19px; font-weight:600;">
         Intelligent Mango Leaf Disease Classification
     </p>
     <p>See the Leaf. Understand the Disease.</p>
     <br>
     <p>
-        <b>POWERED BY {MODEL_NAME.upper()}</b>
+        <b>POWERED BY MangoLite-CNN v2</b>
         &nbsp; | &nbsp; Explainable Artificial Intelligence
     </p>
 </div>
@@ -304,11 +266,6 @@ st.write(
     "Upload a mango leaf image to identify its condition "
     "and explore the model's visual explanation."
 )
-
-if class_info:
-    st.caption(
-        "Detectable conditions: " + ", ".join(class_info["classes"]) + "."
-    )
 
 uploaded_file = st.file_uploader(
     "Choose a mango leaf image",
@@ -366,7 +323,7 @@ if uploaded_file is not None:
 
             try:
                 with st.spinner(
-                    f"{APP_NAME} is analyzing your image..."
+                    "MangoVision AI is analyzing your image..."
                 ):
 
                     model = get_model()
@@ -444,10 +401,10 @@ if "analysis_result" in st.session_state:
 
     with col3:
 
-        st.markdown(f"""
+        st.markdown("""
         <div class="info-card">
             <div class="info-label">MODEL ARCHITECTURE</div>
-            <div class="info-value">{MODEL_NAME}</div>
+            <div class="info-value">MangoLite-CNN v2</div>
         </div>
         """, unsafe_allow_html=True)
 
@@ -515,7 +472,7 @@ if "analysis_result" in st.session_state:
     )
 
     ax.set_title(
-        f"Probability Across {len(labels)} Mango Leaf Classes",
+        "Probability Across Eight Mango Leaf Classes",
         color="#174D35",
         fontsize=13,
         fontweight="bold",
@@ -577,7 +534,7 @@ if "analysis_result" in st.session_state:
             figsize=(16, 5)
         )
 
-        resized_image = original_image.resize((IMG_SIZE, IMG_SIZE))
+        resized_image = original_image.resize((224, 224))
 
         axes[0].imshow(resized_image)
         axes[0].set_title(
@@ -643,13 +600,13 @@ if "analysis_result" in st.session_state:
 # 10. FOOTER
 # =========================================================
 
-st.markdown(f"""
+st.markdown("""
 <div class="footer">
-    <strong>🥭 {APP_NAME}</strong>
+    <strong>🥭 MangoVision AI</strong>
     <br><br>
-    Powered by {MODEL_NAME}
+    Powered by MangoLite-CNN v2
     <br>
-    Transfer Learning | Explainable AI
+    Lightweight Deep Learning | Explainable AI
     <br><br>
     Research Prototype · 2026
 </div>
